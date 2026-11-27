@@ -9,7 +9,7 @@ export interface ServiceLink {
 
 export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage'
 const STORAGE_KEY = 'dsh-session-board.service-links.v1'
-const MAGPIE_URL = 'http://127.0.0.1:3430/'
+const MAGPIE_URL = '/services/magpie/'
 
 function browserStorage(): ServiceLinksStorage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.localStorage } catch { return undefined }
@@ -17,11 +17,27 @@ function browserStorage(): ServiceLinksStorage | undefined {
 
 export function serviceUrl(value: string): string | undefined {
   try {
+    if (value.trim().startsWith(MAGPIE_URL)) {
+      const url = new URL(value.trim(), 'http://dsh')
+      return url.origin === 'http://dsh' && url.pathname.startsWith(MAGPIE_URL) ? url.pathname + url.search + url.hash : undefined
+    }
     const url = new URL(value.trim())
     return (url.protocol === 'http:' || url.protocol === 'https:') && url.username === '' && url.password === ''
       ? url.href
       : undefined
   } catch { return undefined }
+}
+
+function embeddedMagpieUrl(url: string): string {
+  if (url === '') return MAGPIE_URL
+  try {
+    const target = new URL(url)
+    if ((target.protocol === 'http:' || target.protocol === 'https:') && target.username === '' && target.password === ''
+      && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname) && target.port === '3430') {
+      return MAGPIE_URL.slice(0, -1) + target.pathname + target.search + target.hash
+    }
+  } catch { /* Already a DSH mount or a custom address. */ }
+  return url
 }
 
 export class ServiceLinksStore {
@@ -41,7 +57,7 @@ export class ServiceLinksStore {
           || (item.url !== '' && serviceUrl(item.url) === undefined) || names.has(item.name)) return false
         names.add(item.name)
         return true
-      }).map(({ name, url }) => ({ name, url: name === 'Magpie' && url === '' ? MAGPIE_URL : url }))
+      }).map(({ name, url }) => ({ name, url: name === 'Magpie' ? embeddedMagpieUrl(url) : url }))
     } catch { /* Keep the initial Magpie entry when storage is unreadable. */ }
   }
 
@@ -54,7 +70,7 @@ export class ServiceLinksStore {
   save(name: string, url: string, originalName?: string): ServiceLinkError | undefined {
     const normalizedName = name.trim()
     if (normalizedName === '') return 'name'
-    const normalizedUrl = serviceUrl(url)
+    const normalizedUrl = serviceUrl(normalizedName === 'Magpie' ? embeddedMagpieUrl(url) : url)
     if (normalizedUrl === undefined) return 'url'
     if (this.records.some(record => record.name === normalizedName && record.name !== originalName)) return 'duplicate'
     return this.commit([...this.records.filter(record => record.name !== originalName), { name: normalizedName, url: normalizedUrl }])

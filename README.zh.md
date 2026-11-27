@@ -8,7 +8,7 @@
 
 用户仍然从 DSH 原有入口开启会话。会话创建、运行、等待交互或完成时，面板会自动同步。
 
-侧边栏还提供[快捷命令编辑页](docs/slash-commands.md)：保存命令名和提示词，在会话输入 `/命令名` 即可匹配、展开并发送。另有[服务部署页](docs/services.md)，保存本机或其他主机上已部署服务的访问地址，点击入口打开界面。
+侧边栏还提供[快捷命令编辑页](docs/slash-commands.md)：保存命令名和提示词，在会话输入 `/命令名` 即可匹配、展开并发送。另有[服务部署页](docs/services.md)，保存已部署服务的入口。Magpie 在右侧内嵌打开，保留 DSH 左侧栏，并由 DSH 转发本机服务请求。
 
 ## Workspace 模型
 
@@ -61,7 +61,8 @@ npx @deepseek-ai/dsh web
 ## 设计约束
 
 - 不保存会话副本，DSH Session 列表是唯一事实来源
-- 不新增 Host 服务、Storage Domain、自定义 RPC 或轮询器
+- 会话看板不新增 Storage Domain、自定义 RPC 或轮询器
+- Host 仅注册经过 DSH 身份校验的 Magpie 转发路由，固定连接本机 `127.0.0.1:3430`
 - 不允许在看板中创建、删除或修改会话
 - 组件内 UI 状态仅用于搜索、Workspace 筛选和当前会话详情
 - 不重复保存主 Workspace，只保存插件拥有的关联关系

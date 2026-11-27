@@ -6,7 +6,7 @@ export declare const servicesZh: {
     readonly launcher: "服务部署";
     readonly title: "服务部署";
     readonly subtitle: "你部署服务，在这里填写地址并打开服务界面。";
-    readonly addressHint: "从其他电脑使用 DSH 时，填写 DSH 主机的 IP 或域名；localhost 指向当前浏览器所在电脑。";
+    readonly addressHint: "Magpie 通过 DSH 转发，在右侧页面登录和操作；从其他电脑访问 DSH 也可以使用。";
     readonly add: "添加服务";
     readonly name: "服务名";
     readonly url: "访问地址";
@@ -19,10 +19,12 @@ export declare const servicesZh: {
     readonly remove: "删除 {name}";
     readonly removed: "已删除";
     readonly open: "打开 {name}";
+    readonly back: "返回服务列表";
+    readonly refresh: "刷新服务";
     readonly unset: "尚未设置访问地址";
     readonly empty: "还没有服务入口。";
     readonly 'error.name': "请填写服务名。";
-    readonly 'error.url': "请填写完整的 HTTP 或 HTTPS 地址。";
+    readonly 'error.url': "请填写完整的 HTTP/HTTPS 地址，或 Magpie 的 DSH 转发路径。";
     readonly 'error.duplicate': "这个服务名已经存在。";
     readonly 'error.storage': "无法保存到浏览器本地存储，请检查浏览器设置后重试。";
 };

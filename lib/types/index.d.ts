@@ -1,5 +1,4 @@
-/** Host loader entry for the browser-only DSH Session Board plugin. */
+/** Host entry for the session board and local Magpie web forwarding. */
 import type { Context } from '@deepseek-ai/cordis';
 export type * from './types.ts';
-/** The Loader row activates the package; all behavior lives in the browser contribution. */
-export declare function apply(_ctx: Context): void;
+export declare function apply(ctx: Context): void;

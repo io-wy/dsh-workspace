@@ -8,7 +8,7 @@ The current version targets DeepSeek Harness `0.2.2-rc.5`.
 
 Sessions are still started through the normal DSH entry points. The board updates automatically as sessions are created, run, block on user input, or complete.
 
-The sidebar also includes a [prompt shortcut editor](docs/slash-commands.md): save a command name and prompt, then use `/name` in a session to expand or submit it through DSH's native input trigger. The [service launcher](docs/services.md) saves URLs for services you have deployed and opens their interfaces in a new tab.
+The sidebar also includes a [prompt shortcut editor](docs/slash-commands.md): save a command name and prompt, then use `/name` in a session to expand or submit it through DSH's native input trigger. The [service launcher](docs/services.md) saves deployed service entries. Magpie opens inside DSH with the sidebar retained, and DSH forwards requests to its local web interface.
 
 ## Workspace model
 
@@ -55,7 +55,8 @@ Cards can be searched by title, Session ID, working directory, or Workspace. Sel
 ## Design constraints
 
 - DSH's Session list is the only source of truth
-- No Host service, Storage Domain, custom RPC, or polling layer
+- The board adds no Storage Domain, custom RPC, or polling layer
+- The Host registers an authenticated Magpie route targeting only `127.0.0.1:3430`
 - The board cannot create, delete, or mutate sessions
 - Local UI state holds search, Workspace filtering, and the selected Session details
 - The Primary Workspace is derived, never duplicated in plugin storage
