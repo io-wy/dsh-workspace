@@ -9,6 +9,7 @@ export interface ServiceLink {
 
 export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage'
 const STORAGE_KEY = 'dsh-session-board.service-links.v1'
+const MAGPIE_URL = 'http://127.0.0.1:3430/'
 
 function browserStorage(): ServiceLinksStorage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.localStorage } catch { return undefined }
@@ -24,7 +25,7 @@ export function serviceUrl(value: string): string | undefined {
 }
 
 export class ServiceLinksStore {
-  private records: readonly ServiceLink[] = [{ name: 'Magpie', url: '' }]
+  private records: readonly ServiceLink[] = [{ name: 'Magpie', url: MAGPIE_URL }]
   private readonly listeners = new Set<() => void>()
 
   constructor(private readonly storage: ServiceLinksStorage | undefined = browserStorage()) {
@@ -40,7 +41,7 @@ export class ServiceLinksStore {
           || (item.url !== '' && serviceUrl(item.url) === undefined) || names.has(item.name)) return false
         names.add(item.name)
         return true
-      }).map(({ name, url }) => ({ name, url }))
+      }).map(({ name, url }) => ({ name, url: name === 'Magpie' && url === '' ? MAGPIE_URL : url }))
     } catch { /* Keep the initial Magpie entry when storage is unreadable. */ }
   }
 
