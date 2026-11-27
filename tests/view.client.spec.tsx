@@ -20,7 +20,10 @@ describe('SessionBoardView', () => {
             title: '实现登录页',
             status: 'running',
             updatedAt: Date.UTC(2026, 10, 27, 12, 0),
-            workspaceTitle: 'Dashboard',
+            primaryWorkspaceId: 'dashboard' as never,
+            primaryWorkspaceTitle: 'Dashboard',
+            linkedWorkspaceIds: ['api' as never],
+            linkedWorkspaceTitles: ['API'],
             subagent: false,
           },
           {
@@ -29,6 +32,8 @@ describe('SessionBoardView', () => {
             status: 'attention',
             attention: 'question',
             updatedAt: Date.UTC(2026, 10, 27, 11, 0),
+            linkedWorkspaceIds: [],
+            linkedWorkspaceTitles: [],
             subagent: true,
           },
         ]}
@@ -36,7 +41,10 @@ describe('SessionBoardView', () => {
         currentSessionId={'session-running' as never}
         query=""
         onQueryChange={() => {}}
-        onOpenSession={openSession}
+        workspaces={[]}
+        workspaceFilter="all"
+        onWorkspaceFilterChange={() => {}}
+        onSelectSession={openSession}
         t={translate as never}
       />,
     )
@@ -46,7 +54,8 @@ describe('SessionBoardView', () => {
     }
     expect(screen.queryByText('新建任务')).toBeNull()
     expect(screen.getByText('等待用户处理')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '打开会话 实现登录页' }))
+    expect(screen.getByText('+1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '查看会话 实现登录页' }))
     expect(openSession).toHaveBeenCalledWith('session-running')
   })
 })

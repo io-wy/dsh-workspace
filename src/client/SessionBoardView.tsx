@@ -2,6 +2,7 @@
 
 import { IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionBoardCard, SessionBoardStatus } from '../types.ts'
 import { SESSION_BOARD_STATUSES } from './session-board.ts'
 import type { SessionBoardPanelProps } from './slots.ts'
@@ -13,7 +14,10 @@ interface SessionBoardViewProps {
   readonly currentSessionId?: SessionId
   readonly query: string
   readonly onQueryChange: (query: string) => void
-  readonly onOpenSession: (sessionId: SessionId) => void
+  readonly workspaces: readonly WorkspaceView[]
+  readonly workspaceFilter: WorkspaceId | 'all'
+  readonly onWorkspaceFilterChange: (workspaceId: WorkspaceId | 'all') => void
+  readonly onSelectSession: (sessionId: SessionId) => void
   readonly t: SessionBoardPanelProps['t']
 }
 
@@ -55,10 +59,11 @@ function SessionCard({
         <strong className={css.cardTitle}>{card.title}</strong>
         {card.attention === undefined ? null : <span className={css.attention}>{t('attention.pending')}</span>}
         <div className={css.tags}>
-          {card.workspaceTitle === undefined ? null : <span>{card.workspaceTitle}</span>}
+          {card.primaryWorkspaceTitle === undefined ? null : <span>{card.primaryWorkspaceTitle}</span>}
+          {card.linkedWorkspaceIds.length === 0 ? null : <span>+{card.linkedWorkspaceIds.length}</span>}
           {card.subagent ? <span>{t('card.subagent')}</span> : null}
         </div>
-        {card.workspaceTitle === undefined && card.cwd !== undefined ? <span className={css.cwd} title={card.cwd}>{card.cwd}</span> : null}
+        {card.primaryWorkspaceTitle === undefined && card.cwd !== undefined ? <span className={css.cwd} title={card.cwd}>{card.cwd}</span> : null}
         <time className={css.updated} dateTime={new Date(card.updatedAt).toISOString()}>
           {t('card.updated', { time: formatTime(card.updatedAt) })}
         </time>
@@ -73,7 +78,10 @@ export function SessionBoardView({
   currentSessionId,
   query,
   onQueryChange,
-  onOpenSession,
+  workspaces,
+  workspaceFilter,
+  onWorkspaceFilterChange,
+  onSelectSession,
   t,
 }: SessionBoardViewProps) {
   return (
@@ -89,6 +97,17 @@ export function SessionBoardView({
             onChange={event => { onQueryChange(event.currentTarget.value) }}
           />
         </label>
+        <select
+          className={css.workspaceFilter}
+          aria-label={t('filter.workspace.aria')}
+          value={workspaceFilter}
+          onChange={event => { onWorkspaceFilterChange(event.currentTarget.value as WorkspaceId | 'all') }}
+        >
+          <option value="all">{t('filter.workspace.all')}</option>
+          {workspaces.map(workspace => (
+            <option key={workspace.workspaceId} value={workspace.workspaceId}>{workspace.title}</option>
+          ))}
+        </select>
         <span className={css.count}>{t('board.count', { visible: cards.length, total })}</span>
       </div>
       {total === 0
@@ -112,7 +131,7 @@ export function SessionBoardView({
                           key={card.id}
                           card={card}
                           current={card.id === currentSessionId}
-                          onOpen={() => { onOpenSession(card.id) }}
+                          onOpen={() => { onSelectSession(card.id) }}
                           t={t}
                         />
                       ))}

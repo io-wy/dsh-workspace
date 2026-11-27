@@ -4,7 +4,8 @@ import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-sess
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionBoardCard, SessionBoardStatus } from '../types.ts'
+import type { SessionBoardCard, SessionBoardStatus, SessionWorkspaceLinks } from '../types.ts'
+import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 
 export const SESSION_BOARD_STATUSES = ['blank', 'running', 'attention', 'completed', 'idle'] as const satisfies readonly SessionBoardStatus[]
 
@@ -16,29 +17,38 @@ export function sessionBoardStatus(session: SessionSummary, status?: SessionStat
   return 'idle'
 }
 
-function workspaceTitles(workspaces: WorkspaceSnapshot): ReadonlyMap<SessionId, string> {
-  const titles = new Map<SessionId, string>()
+function primaryWorkspaces(workspaces: WorkspaceSnapshot): ReadonlyMap<SessionId, WorkspaceView> {
+  const owners = new Map<SessionId, WorkspaceView>()
   for (const workspace of workspaces.items) {
-    for (const sessionId of workspace.sessionIds) titles.set(sessionId, workspace.title)
+    for (const sessionId of workspace.sessionIds) owners.set(sessionId, workspace)
   }
-  return titles
+  return owners
 }
 
-function matches(card: SessionBoardCard, query: string): boolean {
-  if (query.length === 0) return true
-  return [card.title, card.id, card.cwd, card.workspaceTitle]
-    .some(value => value?.toLocaleLowerCase().includes(query))
+export function filterSessionCards(
+  cards: readonly SessionBoardCard[],
+  query: string,
+  workspaceId: WorkspaceId | 'all',
+): readonly SessionBoardCard[] {
+  const normalized = query.trim().toLocaleLowerCase()
+  return cards.filter(card => (workspaceId === 'all'
+    || card.primaryWorkspaceId === workspaceId
+    || card.linkedWorkspaceIds.includes(workspaceId))
+    && (normalized.length === 0
+      || [card.title, card.id, card.cwd, card.primaryWorkspaceTitle, ...card.linkedWorkspaceTitles]
+        .some(value => value?.toLocaleLowerCase().includes(normalized))))
 }
 
 export function projectSessionCards(
   sessions: SessionListState,
   statuses: SessionStatusSnapshot,
   workspaces: WorkspaceSnapshot,
-  query = '',
+  links: readonly SessionWorkspaceLinks[],
 ): readonly SessionBoardCard[] {
   const archived = new Set(workspaces.archivedSessionIds)
-  const titles = workspaceTitles(workspaces)
-  const normalizedQuery = query.trim().toLocaleLowerCase()
+  const primaryBySession = primaryWorkspaces(workspaces)
+  const workspaceById = new Map(workspaces.items.map(workspace => [workspace.workspaceId, workspace]))
+  const linksBySession = new Map(links.map(record => [record.sessionId, record.linkedWorkspaceIds]))
   const cards: SessionBoardCard[] = []
 
   for (const id of sessions.ids) {
@@ -46,7 +56,14 @@ export function projectSessionCards(
     const session = sessions.byId[id]
     if (session === undefined) continue
     const status = statuses.get(id)
-    const workspaceTitle = titles.get(id)
+    const primaryWorkspace = primaryBySession.get(id)
+      ?? workspaces.items.find(workspace => workspace.path === session.cwd)
+    const linkedWorkspaces = (linksBySession.get(id) ?? [])
+      .filter(workspaceId => workspaceId !== primaryWorkspace?.workspaceId)
+      .flatMap(workspaceId => {
+        const workspace = workspaceById.get(workspaceId)
+        return workspace === undefined ? [] : [workspace]
+      })
     const card: SessionBoardCard = {
       id,
       title: session.displayTitle,
@@ -54,11 +71,16 @@ export function projectSessionCards(
       updatedAt: session.updatedAt,
       subagent: session.origin === 'subagent' || session.parentId !== undefined,
       ...(session.cwd === undefined ? {} : { cwd: session.cwd }),
-      ...(workspaceTitle === undefined ? {} : { workspaceTitle }),
+      ...(primaryWorkspace === undefined ? {} : {
+        primaryWorkspaceId: primaryWorkspace.workspaceId,
+        primaryWorkspaceTitle: primaryWorkspace.title,
+      }),
+      linkedWorkspaceIds: linkedWorkspaces.map(workspace => workspace.workspaceId),
+      linkedWorkspaceTitles: linkedWorkspaces.map(workspace => workspace.title),
       ...(status?.pendingInteraction === undefined ? {} : { attention: status.pendingInteraction.kind }),
       ...(session.parentId === undefined ? {} : { parentId: session.parentId }),
     }
-    if (matches(card, normalizedQuery)) cards.push(card)
+    cards.push(card)
   }
 
   return cards.sort((left, right) => right.updatedAt - left.updatedAt || left.title.localeCompare(right.title))

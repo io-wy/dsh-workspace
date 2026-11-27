@@ -34,6 +34,11 @@ describe('session board browser plugin', () => {
     expect(registrations[1]?.options).toMatchObject({ name: 'main', key: 'session-board' })
 
     const face = (registrations[1]?.options.inject as (() => SessionBoardInjected))()
+    expect(face.hooks.links.getSnapshot()).toEqual([])
+    face.setLinkedWorkspaces('session-1' as never, ['workspace-1' as never])
+    expect(face.hooks.links.getSnapshot()).toEqual([
+      expect.objectContaining({ sessionId: 'session-1', linkedWorkspaceIds: ['workspace-1'] }),
+    ])
     face.openSession('session-1' as never)
     expect(openSession).toHaveBeenCalledWith('session-1')
   })

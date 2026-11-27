@@ -8,6 +8,18 @@
 
 用户仍然从 DSH 原有入口开启会话。会话创建、运行、等待交互或完成时，面板会自动同步。
 
+## Workspace 模型
+
+每个会话只有一个由 DSH 原生关系确定的主 Workspace。面板可以额外关联任意数量的 Workspace，用于搜索、筛选和表达会话涉及的项目范围；关联不会改变 Agent 的默认执行目录。
+
+- 卡片显示主 Workspace，并以 `+N` 显示有效关联数量
+- Workspace 筛选同时匹配主归属和关联项
+- 会话详情可以搜索、添加和移除关联 Workspace
+- 已删除 Workspace 的失效关联自动忽略
+- 归档会话保留关联；只有会话从完整 Session 列表永久消失后才惰性清理
+
+插件只持久化非空的关联 Workspace ID，不复制主 Workspace。当前关联记录保存在 Web 客户端的版本化本地存储中。
+
 ## 状态映射
 
 - **未开始**：会话已创建，但尚未开始首轮对话
@@ -42,14 +54,15 @@ npx @deepseek-ai/dsh --profile web --dump-config
 npx @deepseek-ai/dsh web
 ```
 
-打开终端输出的地址，在侧边栏点击“会话面板”。卡片支持按标题、Session ID、工作目录和 Workspace 搜索；点击卡片会回到对应会话。
+打开终端输出的地址，在侧边栏点击“会话面板”。卡片支持按标题、Session ID、工作目录和 Workspace 搜索；点击卡片进入详情，可以管理关联 Workspace 或打开原会话。
 
 ## 设计约束
 
 - 不保存会话副本，DSH Session 列表是唯一事实来源
 - 不新增 Host 服务、Storage Domain、自定义 RPC 或轮询器
 - 不允许在看板中创建、删除或修改会话
-- 只保留搜索词这一项组件内 UI 状态
+- 组件内 UI 状态仅用于搜索、Workspace 筛选和当前会话详情
+- 不重复保存主 Workspace，只保存插件拥有的关联关系
 
 ## 许可证
 

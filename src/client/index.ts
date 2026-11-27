@@ -11,6 +11,7 @@ import { SessionBoardIcon } from './SessionBoardIcon.tsx'
 import { SessionBoardPanel } from './SessionBoardPanel.tsx'
 import { en, NS, zh } from './locales.ts'
 import type { SessionBoardInjected } from './slots.ts'
+import { SessionWorkspaceLinksStore } from './workspace-links.ts'
 
 export type * from '../types.ts'
 export { SessionBoardIcon } from './SessionBoardIcon.tsx'
@@ -21,8 +22,12 @@ export const inject = ['slots', 'locale', 'uiWorkspace']
 
 export function apply(ctx: Context): void {
   const panelId = 'session-board' as MainPanelId
+  const links = new SessionWorkspaceLinksStore()
   const injected = (): SessionBoardInjected => ({
+    hooks: { links },
     openSession: sessionId => { ctx.uiWorkspace.openSession(sessionId) },
+    setLinkedWorkspaces: (sessionId, workspaceIds) => { links.set(sessionId, workspaceIds) },
+    pruneMissingSessions: sessionIds => { links.pruneSessions(sessionIds) },
   })
 
   ctx.effect(() => ctx.locale.register(NS, {

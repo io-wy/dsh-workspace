@@ -1,4 +1,16 @@
-import type { HTMLAttributes } from 'react'
+import type { ComponentProps, HTMLAttributes } from 'react'
+
+export function Modal({ title, closeLabel, onClose, description, children, footer }: ComponentProps<typeof import('@deepseek-ai/dsh-client-ui-primitives').Modal>) {
+  return (
+    <section role="dialog" aria-modal="true" aria-label={title}>
+      <h2>{title}</h2>
+      <button type="button" aria-label={closeLabel} onClick={onClose}>×</button>
+      <p>{description}</p>
+      {children}
+      {footer}
+    </section>
+  )
+}
 
 type IconProps = HTMLAttributes<HTMLSpanElement> & { readonly size?: number }
 

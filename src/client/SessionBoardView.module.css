@@ -14,6 +14,7 @@
 }
 .search:focus-within { border-color: var(--dsw-alias-state-business-primary, #4d6bfe); background: var(--dsw-alias-bg-base, #fff); }
 .search input { background: transparent; border: 0; color: inherit; flex: 1; font: inherit; height: 36px; min-width: 0; outline: none; }
+.workspaceFilter { background: var(--dsw-alias-bg-layer-2, rgb(0 0 0 / 4%)); border: 1px solid transparent; border-radius: 9px; color: inherit; font: inherit; height: 36px; max-width: 220px; padding: 0 9px; }
 .count { color: var(--dsw-alias-label-tertiary, #8a8f99); font-size: 11px; margin-left: auto; }
 .board { display: grid; flex: 1; gap: 8px; grid-template-columns: repeat(5, minmax(238px, 1fr)); min-height: 0; overflow-x: auto; padding: 0 12px 14px; }
 .column { --column-tint: rgb(104 112 126 / 5%); background: var(--column-tint); border-radius: 12px; display: flex; flex-direction: column; min-height: 220px; min-width: 238px; overflow: hidden; }

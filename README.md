@@ -8,6 +8,18 @@ The current version targets DeepSeek Harness `0.2.2-rc.5`.
 
 Sessions are still started through the normal DSH entry points. The board updates automatically as sessions are created, run, block on user input, or complete.
 
+## Workspace model
+
+Each Session has exactly one Primary Workspace derived from DSH. The board can additionally link any number of Workspaces for search, filtering, and project-scope organization; links never change the agent's default execution directory.
+
+- Cards show the Primary Workspace and `+N` valid links
+- Workspace filtering matches either the primary owner or a link
+- Session details can search, add, and remove Linked Workspaces
+- Links to deleted Workspaces are ignored automatically
+- Archived Sessions keep their links; records are lazily removed only after a Session disappears from the complete catalog
+
+Only non-empty Linked Workspace ID lists are persisted; the Primary Workspace is never copied. Link records currently use versioned local storage in the Web client.
+
 ## Columns
 
 - **Not started**: created, but no turn has started
@@ -36,14 +48,15 @@ Start the Web profile and open **Session board** from the sidebar:
 npx @deepseek-ai/dsh web
 ```
 
-Cards can be searched by title, Session ID, working directory, or Workspace. Selecting a card opens the original DSH session.
+Cards can be searched by title, Session ID, working directory, or Workspace. Selecting a card opens its details, where Linked Workspaces can be managed or the original DSH Session opened.
 
 ## Design constraints
 
 - DSH's Session list is the only source of truth
 - No Host service, Storage Domain, custom RPC, or polling layer
 - The board cannot create, delete, or mutate sessions
-- Local UI state is limited to the search query
+- Local UI state holds search, Workspace filtering, and the selected Session details
+- The Primary Workspace is derived, never duplicated in plugin storage
 
 ## License
 

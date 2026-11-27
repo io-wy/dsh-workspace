@@ -1,0 +1,18 @@
+.dialog { max-height: 100%; width: min(620px, 100%); }
+.modalContent { min-height: 0; overflow-y: auto; }
+.content { display: grid; gap: 22px; }
+.content h3 { font-size: 12px; margin: 0 0 9px; }
+.primary { background: var(--dsw-alias-bg-layer-2, rgb(0 0 0 / 4%)); border-radius: 9px; display: grid; gap: 4px; padding: 10px 12px; }
+.primary strong { font-size: 12px; }
+.primary span { color: var(--dsw-alias-label-secondary, #666); font-family: ui-monospace, monospace; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { color: var(--dsw-alias-label-tertiary, #888); font-size: 11px; }
+.linkedList, .availableList { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.linkedList li, .availableList li { align-items: center; border: 1px solid var(--dsw-alias-border-l2, rgb(0 0 0 / 8%)); border-radius: 8px; display: flex; gap: 12px; justify-content: space-between; padding: 8px 10px; }
+.linkedList span, .availableList span { display: grid; font-size: 11px; gap: 2px; min-width: 0; }
+.availableList small { color: var(--dsw-alias-label-tertiary, #888); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linkedList button, .availableList button { background: transparent; border: 0; color: var(--dsw-alias-state-business-primary, #4d6bfe); cursor: pointer; font-size: 10px; }
+.search { background: var(--dsw-alias-bg-layer-2, rgb(0 0 0 / 4%)); border: 1px solid transparent; border-radius: 8px; box-sizing: border-box; color: inherit; font: inherit; height: 34px; margin: 10px 0 7px; outline: none; padding: 0 10px; width: 100%; }
+.search:focus { background: var(--dsw-alias-bg-base, #fff); border-color: var(--dsw-alias-state-business-primary, #4d6bfe); }
+.footer { align-items: center; display: flex; gap: 16px; justify-content: space-between; width: 100%; }
+.footer p { color: var(--dsw-alias-label-tertiary, #888); font-size: 10px; margin: 0; }
+.openSession { background: var(--dsw-alias-button-primary-fill, #4d6bfe); border: 0; border-radius: 8px; color: var(--dsw-alias-label-primary-foreground, #fff); cursor: pointer; padding: 8px 12px; white-space: nowrap; }
