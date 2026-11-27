@@ -1,0 +1,39 @@
+/** Editable launch links for services deployed beside DSH. */
+import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
+import { ServiceLinksStore } from './service-links.ts';
+export declare const SERVICES_NS = "sessionBoardServices";
+export declare const servicesZh: {
+    readonly launcher: "服务部署";
+    readonly title: "服务部署";
+    readonly subtitle: "你部署服务，在这里填写地址并打开服务界面。";
+    readonly addressHint: "从其他电脑使用 DSH 时，填写 DSH 主机的 IP 或域名；localhost 指向当前浏览器所在电脑。";
+    readonly add: "添加服务";
+    readonly name: "服务名";
+    readonly url: "访问地址";
+    readonly urlHint: "例如 http://192.168.1.10:8080，请填写实际部署地址。";
+    readonly save: "保存";
+    readonly saved: "已保存";
+    readonly cancel: "取消";
+    readonly edit: "编辑 {name}";
+    readonly configure: "设置 {name} 地址";
+    readonly remove: "删除 {name}";
+    readonly removed: "已删除";
+    readonly open: "打开 {name}";
+    readonly unset: "尚未设置访问地址";
+    readonly empty: "还没有服务入口。";
+    readonly 'error.name': "请填写服务名。";
+    readonly 'error.url': "请填写完整的 HTTP 或 HTTPS 地址。";
+    readonly 'error.duplicate': "这个服务名已经存在。";
+    readonly 'error.storage': "无法保存到浏览器本地存储，请检查浏览器设置后重试。";
+};
+export declare const servicesEn: Record<keyof typeof servicesZh, string>;
+declare module '@deepseek-ai/dsh-client-ui-slots' {
+    interface LocaleNamespaceMap {
+        sessionBoardServices: keyof typeof servicesZh;
+    }
+}
+type ServicesPanelProps = PropsRuntime<'main', 'service-links'> & PropsLocale<typeof SERVICES_NS> & {
+    readonly services: ServiceLinksStore;
+};
+export declare function ServicesPanel({ services, t }: ServicesPanelProps): import("react").JSX.Element;
+export {};

@@ -12,13 +12,16 @@ import { SessionBoardPanel } from './SessionBoardPanel.tsx'
 import { en, NS, zh } from './locales.ts'
 import type { SessionBoardInjected } from './slots.ts'
 import { SessionWorkspaceLinksStore } from './workspace-links.ts'
+import { applySlashCommandEditor } from './slash-command-editor.tsx'
+import { ServicesPanel, SERVICES_NS, servicesEn, servicesZh } from './ServicesPanel.tsx'
+import { ServiceLinksStore } from './service-links.ts'
 
 export type * from '../types.ts'
 export { SessionBoardIcon } from './SessionBoardIcon.tsx'
 export { SessionBoardPanel } from './SessionBoardPanel.tsx'
 export { SESSION_BOARD_STATUSES, projectSessionCards, sessionBoardStatus } from './session-board.ts'
 
-export const inject = ['slots', 'locale', 'uiWorkspace']
+export const inject = ['slots', 'locale', 'uiWorkspace', 'inputTriggers', 'sessions']
 
 export function apply(ctx: Context): void {
   const panelId = 'session-board' as MainPanelId
@@ -53,4 +56,17 @@ export function apply(ctx: Context): void {
     locale: NS,
     inject: injected,
   }, SessionBoardPanel))
+  applySlashCommandEditor(ctx)
+  const services = new ServiceLinksStore()
+  ctx.effect(() => ctx.locale.register(SERVICES_NS, {
+    zh: servicesZh, en: servicesEn, ja: servicesEn, es: servicesEn,
+    fr: servicesEn, de: servicesEn, ru: servicesEn, pt: servicesEn,
+  }), 'ui-session-board: services dictionaries')
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist', id: 'service-links', order: 32,
+    label: () => ctx.locale.bind(SERVICES_NS)('launcher'), locale: SERVICES_NS,
+  }, SessionBoardIcon))
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main', key: 'service-links', locale: SERVICES_NS, inject: () => ({ services }),
+  }, ServicesPanel))
 }

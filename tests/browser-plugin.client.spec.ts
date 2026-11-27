@@ -5,7 +5,7 @@ import type { SessionBoardInjected } from '../src/client/slots.ts'
 import { apply, inject } from '../src/client/index.ts'
 
 describe('session board browser plugin', () => {
-  it('registers one sidebar icon and one matching main panel', () => {
+  it('registers the board, shortcut editor, service launcher, and native input source', () => {
     const registrations: Array<{ options: Record<string, unknown>; component: unknown }> = []
     const openSession = vi.fn()
     const ctx = {
@@ -21,17 +21,23 @@ describe('session board browser plugin', () => {
         }),
       },
       uiWorkspace: { openSession },
+      inputTriggers: { registerSource: vi.fn(() => () => {}) },
       effect: vi.fn((callback: () => unknown) => callback()),
     }
 
     apply(ctx as never)
 
-    expect(inject).toEqual(['slots', 'locale', 'uiWorkspace'])
-    expect(registrations).toHaveLength(2)
+    expect(inject).toEqual(['slots', 'locale', 'uiWorkspace', 'inputTriggers', 'sessions'])
+    expect(registrations).toHaveLength(6)
     expect(registrations[0]?.component).toBe(SessionBoardIcon)
     expect(registrations[0]?.options).toMatchObject({ name: 'sidebar.panellist', id: 'session-board' })
     expect(registrations[1]?.component).toBe(SessionBoardPanel)
     expect(registrations[1]?.options).toMatchObject({ name: 'main', key: 'session-board' })
+    expect(registrations[2]?.options).toMatchObject({ name: 'sidebar.panellist', id: 'slash-commands' })
+    expect(registrations[3]?.options).toMatchObject({ name: 'main', key: 'slash-commands' })
+    expect(registrations[4]?.options).toMatchObject({ name: 'sidebar.panellist', id: 'service-links' })
+    expect(registrations[5]?.options).toMatchObject({ name: 'main', key: 'service-links' })
+    expect(ctx.inputTriggers.registerSource).toHaveBeenCalledWith(expect.objectContaining({ trigger: '/', name: 'prompt-shortcuts' }))
 
     const face = (registrations[1]?.options.inject as (() => SessionBoardInjected))()
     expect(face.hooks.links.getSnapshot()).toEqual([])
