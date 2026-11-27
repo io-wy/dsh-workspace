@@ -1,16 +1,12 @@
 /** Sidebar and main-panel contributions for the prompt editor. */
 
 import type { Context } from '@deepseek-ai/cordis'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { InputTriggerSource } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
 import { SlashCommandsPanel, SLASH_NS, slashEn, slashZh } from './SlashCommandsPanel.tsx'
 import { SlashCommandsStore } from './slash-commands.ts'
-
-function SlashCommandsIcon({ size }: PropsRuntime<'sidebar.panellist'>) {
-  return <span aria-hidden="true" style={{ fontSize: size, fontFamily: 'monospace' }}>/</span>
-}
+import { SessionBoardIcon } from './SessionBoardIcon.tsx'
 
 export function createSlashCommandSource(commands: SlashCommandsStore): InputTriggerSource {
   const find = (name: string) => commands.getSnapshot().find(command => command.name === name)
@@ -69,7 +65,7 @@ export function applySlashCommandEditor(ctx: Context): void {
     order: 31,
     label: () => ctx.locale.bind(SLASH_NS)('launcher'),
     locale: SLASH_NS,
-  }, SlashCommandsIcon))
+  }, SessionBoardIcon))
   ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main',
     key: panelId,
