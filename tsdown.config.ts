@@ -4,26 +4,19 @@ import { basename, dirname, resolve as resolvePath, sep } from 'node:path'
 import { defineConfig, type UserConfig } from 'tsdown'
 import { transform } from 'lightningcss'
 
-const PACKAGE_NAME = 'dsh-task-board'
-const REMOTE_EXPORT = `${PACKAGE_NAME}/remote`
+const PACKAGE_NAME = 'dsh-session-board'
 const CSS_VIRTUAL_PREFIX = '\0dsh-css:'
 const CSS_VIRTUAL_SUFFIX = '.mjs'
 const CLIENT_EXTERNALS = [
   'react',
   'react/jsx-runtime',
   'react-dom',
-  '@deepseek-ai/dsh-client-runtime/client',
+  '@deepseek-ai/dsh-api-session-controller/client',
+  '@deepseek-ai/dsh-api-workspace-controller/client',
+  '@deepseek-ai/dsh-client-ui-session/client',
+  '@deepseek-ai/dsh-client-ui-workspace/client',
+  '@deepseek-ai/dsh-session/types',
   '@deepseek-ai/dsh-client-ui-primitives',
-]
-const CLIENT_BUNDLED_DEPENDENCIES = [
-  '@dnd-kit/accessibility',
-  '@dnd-kit/core',
-  '@dnd-kit/sortable',
-  '@dnd-kit/utilities',
-  '@tanstack/react-virtual',
-  '@tanstack/virtual-core',
-  'clsx',
-  'zod',
 ]
 
 function sourceAssetPath(source: string, importer: string): string {
@@ -35,21 +28,11 @@ function sourceAssetPath(source: string, importer: string): string {
   return resolvePath(emitted.slice(0, boundary), 'src', emitted.slice(boundary + marker.length))
 }
 
-/**
- * Serializes CSS module exports with a stable property order.
- *
- * @param cssExports CSS class names emitted by Lightning CSS.
- * @returns A deterministic JSON object mapping local names to generated names.
- */
 export function serializeCssClassMap(
   cssExports: Readonly<Record<string, { readonly name: string }>> | undefined,
 ): string {
-  const entries = Object.entries(cssExports ?? {}).sort(([left], [right]) =>
-    left < right ? -1 : left > right ? 1 : 0,
-  )
-  return JSON.stringify(
-    Object.fromEntries(entries.map(([local, exported]) => [local, exported.name])),
-  )
+  const entries = Object.entries(cssExports ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  return JSON.stringify(Object.fromEntries(entries.map(([local, exported]) => [local, exported.name])))
 }
 
 const host: UserConfig = {
@@ -76,24 +59,13 @@ const client: UserConfig = {
   dts: false,
   sourcemap: true,
   clean: false,
-  deps: {
-    neverBundle: CLIENT_EXTERNALS,
-    alwaysBundle: (id: string) => CLIENT_EXTERNALS.includes(id) ? undefined : true,
-    onlyBundle: CLIENT_BUNDLED_DEPENDENCIES,
-  },
+  deps: { neverBundle: CLIENT_EXTERNALS },
   define: {
     'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
     'import.meta.env.MODE': JSON.stringify(process.env.NODE_ENV ?? 'production'),
     'import.meta.env': JSON.stringify({ MODE: process.env.NODE_ENV ?? 'production' }),
   },
   plugins: [
-    {
-      name: 'dsh-task-board-remote',
-      resolveId(source: string) {
-        if (source !== REMOTE_EXPORT) return null
-        return resolvePath('lib/typert.remote-client.js')
-      },
-    },
     {
       name: 'dsh-css-modules-inline',
       resolveId(source: string, importer: string | undefined) {

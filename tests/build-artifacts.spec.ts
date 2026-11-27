@@ -12,23 +12,14 @@ describe('prebuilt community package artifacts', () => {
     'lib/types/index.d.ts',
     'lib/types/types.d.ts',
     'lib/types/client/index.d.ts',
-    'lib/typert.host.js',
-    'lib/typert.remote-client.js',
   ])('contains %s', relativePath => {
     expect(existsSync(resolve(root, relativePath))).toBe(true)
   })
 
-  it('registers one browser module under the install package name', () => {
-    const clientPath = resolve(root, 'lib/client.js')
-    expect(existsSync(clientPath)).toBe(true)
-    if (!existsSync(clientPath)) return
-
-    const source = readFileSync(clientPath, 'utf8')
-    const registrations = source.match(
-      /window\.__ModuleLoader__\.load\(\{\s*id:\s*["'`]dsh-task-board["'`]/g,
-    )
-    expect(registrations).toHaveLength(1)
-    expect(source).not.toContain('@deepseek-ai/dsh-api-remotes')
-    expect(source).not.toContain('task-board/changed')
+  it('registers one browser module without task-board RPC code', () => {
+    const source = readFileSync(resolve(root, 'lib/client.js'), 'utf8')
+    expect(source.match(/window\.__ModuleLoader__\.load\(\{\s*id:\s*["'`]dsh-session-board["'`]/g)).toHaveLength(1)
+    expect(source).not.toContain('remote.taskBoard')
+    expect(source).not.toContain('CreateTaskDialog')
   })
 })

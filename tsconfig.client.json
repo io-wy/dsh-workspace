@@ -8,7 +8,6 @@
     "src/client/**/*.ts",
     "src/client/**/*.tsx",
     "src/css-modules.d.ts",
-    "src/types.ts",
-    "src/host/session-types.ts"
+    "src/types.ts"
   ]
 }

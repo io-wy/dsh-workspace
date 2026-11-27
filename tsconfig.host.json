@@ -4,10 +4,5 @@
     "rootDir": "src",
     "outDir": "lib/types"
   },
-  "include": [
-    "src/index.ts",
-    "src/invariant.ts",
-    "src/types.ts",
-    "src/host/**/*.ts"
-  ]
+  "include": ["src/index.ts", "src/types.ts"]
 }

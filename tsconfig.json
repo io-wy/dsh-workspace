@@ -22,8 +22,7 @@
     "verbatimModuleSyntax": false,
     "types": ["node"],
     "paths": {
-      "dsh-task-board/types": ["./src/types.ts"],
-      "dsh-task-board/remote": ["./lib/typert.remote-client.d.ts"]
+      "dsh-session-board/types": ["./src/types.ts"]
     }
   }
 }

@@ -1,66 +1,26 @@
-# DSH Task Board
+# DSH Session Board
 
 [English](README.md) | 中文
 
-`dsh-task-board` 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的社区插件。它用一个可安装包、一个 Loader 配置条目，为 Web profile 增加持久化任务看板。
+`dsh-session-board` 是一个 DeepSeek Harness Web 社区插件。它把 DSH 已存在的会话实时投影成五列看板，不创建第二套“任务”数据，也不提供“新建任务”入口。
 
-这个包同时包含 Host 服务、Session 桥接、生成的 Typert RPC contribution 和浏览器界面。用户只安装一个仓库；插件只向 profile 配置新增一条 `task-board`，不会把 Host、RPC 和 UI 拆成多个设置项。
+当前版本面向 DeepSeek Harness `0.2.2-rc.5`。
 
-## 环境要求
+用户仍然从 DSH 原有入口开启会话。会话创建、运行、等待交互或完成时，面板会自动同步。
 
-- DeepSeek Harness `0.1.0-rc.6`
-- Node.js `^22.19.0` 或 `>=24`
-- `PATH` 中可以找到 `pnpm`，这是 `npx @deepseek-ai/dsh plugin` 的运行要求
-- 只有让任务真正执行 Agent 时才需要配置模型凭据；浏览和编辑看板不需要模型凭据
+## 状态映射
 
-## 安装
+- **未开始**：会话已创建，但尚未开始首轮对话
+- **运行中**：Agent 正在执行
+- **需处理**：等待审批、计划确认或用户回答
+- **刚完成**：后台会话刚刚结束，尚未被用户打开
+- **空闲**：已有对话记录，当前没有运行或待处理事项
 
-```sh
-npx @deepseek-ai/dsh plugin --profile web add github:scwlkq/dsh-task-board
-```
+状态完全来自 DSH 客户端运行时。打开“刚完成”的会话后，DSH 会清除完成提醒，该卡片自然回到“空闲”。已归档会话遵循 DSH 原生行为，不显示在面板中。
 
-该命令通过 `npx` 运行官方 DSH CLI，无需全局安装 `dsh`。
+## 本地安装
 
-先确认组合配置只增加一条记录：
-
-```sh
-npx @deepseek-ai/dsh --profile web --dump-config
-```
-
-输出中应当出现由 `dsh-task-board` 提供的一条 `task-board` Loader 记录。然后启动 Web profile：
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-打开终端输出的本地地址，在侧边栏选择“任务看板”。设置页的插件列表中，本插件只显示为一个 `task-board`，不会分别显示 Host、RPC 和 UI 子包。
-
-## 功能
-
-- 创建持久化任务卡片，可填写标题、描述、验收标准、Workspace 或工作目录、Agent Preset，并添加图片附件
-- 编辑、排序、重新打开和删除卡片
-- 通过普通 DSH Session 启动或停止任务执行
-- 审阅完成结果，可通过、填写反馈后驳回、追加任务或重试失败轮次
-- 查看每一轮活动记录和对应的 Session 历史
-- 定时从 Host 权威快照刷新浏览器状态，不要求 DSH 额外转发自定义事件
-
-任务数据使用当前 profile 的 DSH 存储。移除浏览器插件不会静默提交或修改任务。
-
-## 更新与卸载
-
-更新已经安装的 Git 依赖：
-
-```sh
-npx @deepseek-ai/dsh plugin --profile web update dsh-task-board
-```
-
-移除组合包及其 Loader 配置条目：
-
-```sh
-npx @deepseek-ai/dsh plugin --profile web remove dsh-task-board
-```
-
-## 本地开发
+当前仓库暂未配置远端，使用本地路径安装：
 
 ```sh
 pnpm install
@@ -70,7 +30,26 @@ pnpm test
 npx @deepseek-ai/dsh plugin --profile web add .
 ```
 
-仓库会提交 `lib/` 预构建产物，因此通过 GitHub 安装时不依赖 `prepare`、`install` 或其他生命周期构建脚本。运行 `pnpm pack --dry-run --json` 可以查看 Release tarball 实际包含的预构建运行文件。
+确认配置中只有一条 `session-board` Loader 记录：
+
+```sh
+npx @deepseek-ai/dsh --profile web --dump-config
+```
+
+然后启动 Web profile：
+
+```sh
+npx @deepseek-ai/dsh web
+```
+
+打开终端输出的地址，在侧边栏点击“会话面板”。卡片支持按标题、Session ID、工作目录和 Workspace 搜索；点击卡片会回到对应会话。
+
+## 设计约束
+
+- 不保存会话副本，DSH Session 列表是唯一事实来源
+- 不新增 Host 服务、Storage Domain、自定义 RPC 或轮询器
+- 不允许在看板中创建、删除或修改会话
+- 只保留搜索词这一项组件内 UI 状态
 
 ## 许可证
 
