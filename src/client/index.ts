@@ -15,6 +15,7 @@ import { SessionWorkspaceLinksStore } from './workspace-links.ts'
 import { applySlashCommandEditor } from './slash-command-editor.tsx'
 import { ServicesPanel, SERVICES_NS, servicesEn, servicesZh } from './ServicesPanel.tsx'
 import { ServiceLinksStore } from './service-links.ts'
+import { DiffPanel, DIFF_NS, diffEn, diffZh } from './DiffPanel.tsx'
 
 export type * from '../types.ts'
 export { SessionBoardIcon } from './SessionBoardIcon.tsx'
@@ -69,4 +70,14 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main', key: 'service-links', locale: SERVICES_NS, inject: () => ({ services }),
   }, ServicesPanel))
+  ctx.effect(() => ctx.locale.register(DIFF_NS, {
+    zh: diffZh, en: diffEn, ja: diffEn, es: diffEn, fr: diffEn, de: diffEn, ru: diffEn, pt: diffEn,
+  }), 'ui-dsh-workspace: diff dictionaries')
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist', id: 'workspace-diff', order: 33,
+    label: () => ctx.locale.bind(DIFF_NS)('launcher'), locale: DIFF_NS,
+  }, SessionBoardIcon))
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main', key: 'workspace-diff', locale: DIFF_NS,
+  }, DiffPanel))
 }

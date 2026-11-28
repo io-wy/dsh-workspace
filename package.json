@@ -1,7 +1,7 @@
 {
   "name": "dsh-workspace",
   "version": "0.3.0",
-  "description": "Workspace tools for DeepSeek Harness: session board, prompt shortcuts and embedded services",
+  "description": "Workspace tools for DeepSeek Harness: session board, prompt shortcuts, embedded services and commit diffs",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
@@ -83,7 +83,10 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5"
+    "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-workspace": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-workspace-changes": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-session-query": "0.2.2-rc.5"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": { "optional": true },
@@ -103,7 +106,10 @@
     "@deepseek-ai/dsh-client-ui-input-trigger": { "optional": true },
     "@deepseek-ai/dsh-client-ui-conversation": { "optional": true },
     "@deepseek-ai/dsh-host-webserver": { "optional": true },
-    "@deepseek-ai/dsh-client-connection": { "optional": true }
+    "@deepseek-ai/dsh-client-connection": { "optional": true },
+    "@deepseek-ai/dsh-workspace": { "optional": true },
+    "@deepseek-ai/dsh-workspace-changes": { "optional": true },
+    "@deepseek-ai/dsh-session-query": { "optional": true }
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "~4.1.0",
@@ -129,7 +135,10 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tsdown": "^0.22.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "@deepseek-ai/dsh-workspace": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-workspace-changes": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-session-query": "0.2.2-rc.5"
   },
   "packageManager": "pnpm@11.19.0"
 }

@@ -8,7 +8,7 @@ import { SlashCommandsPanel, SLASH_NS, slashEn, slashZh } from './SlashCommandsP
 import { SlashCommandsStore } from './slash-commands.ts'
 import { SessionBoardIcon } from './SessionBoardIcon.tsx'
 
-export function createSlashCommandSource(commands: SlashCommandsStore): InputTriggerSource {
+function createSlashCommandSource(commands: SlashCommandsStore): InputTriggerSource {
   const find = (name: string) => commands.getSnapshot().find(command => command.name === name)
   return {
     trigger: '/',

@@ -4,15 +4,11 @@ export interface SlashCommand {
     readonly prompt: string;
 }
 export type SlashCommandError = 'name' | 'prompt' | 'duplicate' | 'storage';
-export interface SlashCommandsStorage {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-}
 export declare class SlashCommandsStore {
-    private readonly storage;
     private records;
     private readonly listeners;
-    constructor(storage?: SlashCommandsStorage | undefined);
+    private readonly storage;
+    constructor();
     getSnapshot: () => readonly SlashCommand[];
     subscribe: (listener: () => void) => (() => void);
     save(name: string, prompt: string, originalName?: string): SlashCommandError | undefined;

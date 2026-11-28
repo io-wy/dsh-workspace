@@ -28,13 +28,6 @@ function sourceAssetPath(source: string, importer: string): string {
   return resolvePath(emitted.slice(0, boundary), 'src', emitted.slice(boundary + marker.length))
 }
 
-export function serializeCssClassMap(
-  cssExports: Readonly<Record<string, { readonly name: string }>> | undefined,
-): string {
-  const entries = Object.entries(cssExports ?? {}).sort(([left], [right]) => left.localeCompare(right))
-  return JSON.stringify(Object.fromEntries(entries.map(([local, exported]) => [local, exported.name])))
-}
-
 const host: UserConfig = {
   name: PACKAGE_NAME,
   entry: { index: 'lib/types/index.js' },
@@ -95,7 +88,7 @@ const client: UserConfig = {
           '  tag.textContent = css;',
           '  document.head.appendChild(tag);',
           '}',
-          `export default ${serializeCssClassMap(cssExports)};`,
+          `export default ${JSON.stringify(Object.fromEntries(Object.entries(cssExports ?? {}).map(([local, exported]) => [local, exported.name])))};`,
         ].join('\n')
       },
     },

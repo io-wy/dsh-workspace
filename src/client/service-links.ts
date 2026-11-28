@@ -1,10 +1,6 @@
 /** Browser-owned links to services deployed by the user. */
 
 import { DEFAULT_SERVICE, serviceUrl } from '../service-url.ts'
-export { serviceUrl } from '../service-url.ts'
-
-type ServiceLinksStorage = Pick<Storage, 'getItem' | 'setItem'>
-
 export interface ServiceLink {
   readonly name: string
   readonly url: string
@@ -14,7 +10,7 @@ export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage'
 // Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.service-links.v1'
 
-function browserStorage(): ServiceLinksStorage | undefined {
+function browserStorage(): Storage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.localStorage } catch { return undefined }
 }
 
@@ -35,10 +31,11 @@ function savedServiceUrl(name: string, url: string): string {
 export class ServiceLinksStore {
   private records: readonly ServiceLink[] = [DEFAULT_SERVICE]
   private readonly listeners = new Set<() => void>()
+  private readonly storage = browserStorage()
 
-  constructor(private readonly storage: ServiceLinksStorage | undefined = browserStorage()) {
+  constructor() {
     try {
-      const raw = storage?.getItem(STORAGE_KEY)
+      const raw = this.storage?.getItem(STORAGE_KEY)
       if (raw == null) return
       const value: unknown = JSON.parse(raw)
       if (!Array.isArray(value)) return

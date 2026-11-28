@@ -7,16 +7,11 @@ export interface SlashCommand {
 
 export type SlashCommandError = 'name' | 'prompt' | 'duplicate' | 'storage'
 
-export interface SlashCommandsStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
-
 // Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.slash-commands.v1'
 const NAME_PATTERN = /^[a-z][a-z0-9-]*$/
 
-function browserStorage(): SlashCommandsStorage | undefined {
+function browserStorage(): Storage | undefined {
   try {
     return typeof window === 'undefined' ? undefined : window.localStorage
   } catch {
@@ -27,10 +22,11 @@ function browserStorage(): SlashCommandsStorage | undefined {
 export class SlashCommandsStore {
   private records: readonly SlashCommand[] = []
   private readonly listeners = new Set<() => void>()
+  private readonly storage = browserStorage()
 
-  constructor(private readonly storage: SlashCommandsStorage | undefined = browserStorage()) {
+  constructor() {
     try {
-      const value: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]')
+      const value: unknown = JSON.parse(this.storage?.getItem(STORAGE_KEY) ?? '[]')
       if (Array.isArray(value)) {
         const names = new Set<string>()
         this.records = value.filter((item): item is SlashCommand => {

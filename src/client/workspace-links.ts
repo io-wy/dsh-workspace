@@ -8,12 +8,7 @@ import type { SessionWorkspaceLinks } from '../types.ts'
 // Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.workspace-links.v1'
 
-export interface WorkspaceLinksStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
-
-function defaultStorage(): WorkspaceLinksStorage | undefined {
+function defaultStorage(): Storage | undefined {
   if (typeof window === 'undefined') return undefined
   try {
     return window.localStorage
@@ -52,14 +47,12 @@ function parseLinks(raw: string | null): readonly SessionWorkspaceLinks[] {
 export class SessionWorkspaceLinksStore implements HostObservable<readonly SessionWorkspaceLinks[]> {
   private records: readonly SessionWorkspaceLinks[]
   private readonly listeners = new Set<() => void>()
+  private readonly storage = defaultStorage()
 
-  constructor(
-    private readonly storage: WorkspaceLinksStorage | undefined = defaultStorage(),
-    private readonly now: () => number = Date.now,
-  ) {
+  constructor() {
     let raw: string | null = null
     try {
-      raw = storage?.getItem(STORAGE_KEY) ?? null
+      raw = this.storage?.getItem(STORAGE_KEY) ?? null
     } catch {
       // Persistence failures degrade to the in-memory collection.
     }
@@ -78,7 +71,7 @@ export class SessionWorkspaceLinksStore implements HostObservable<readonly Sessi
     const remaining = this.records.filter(record => record.sessionId !== sessionId)
     this.commit(linkedWorkspaceIds.length === 0
       ? remaining
-      : [...remaining, { sessionId, linkedWorkspaceIds, updatedAt: this.now() }])
+      : [...remaining, { sessionId, linkedWorkspaceIds, updatedAt: Date.now() }])
   }
 
   /** Remove records only after a complete Session baseline proves the Session is gone. */
