@@ -1,11 +1,11 @@
 /** Browser-owned links to services deployed by the user. */
+export { serviceUrl } from '../service-url.ts';
 type ServiceLinksStorage = Pick<Storage, 'getItem' | 'setItem'>;
 export interface ServiceLink {
     readonly name: string;
     readonly url: string;
 }
 export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage';
-export declare function serviceUrl(value: string): string | undefined;
 export declare class ServiceLinksStore {
     private readonly storage;
     private records;
@@ -17,4 +17,3 @@ export declare class ServiceLinksStore {
     remove(name: string): ServiceLinkError | undefined;
     private commit;
 }
-export {};

@@ -4,6 +4,7 @@ import { useId, useState, useSyncExternalStore } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import { ServiceLinksStore, type ServiceLinkError } from './service-links.ts'
+import { serviceProxyUrl } from '../service-url.ts'
 import css from './SlashCommandsPanel.module.css'
 
 export const SERVICES_NS = 'sessionBoardServices'
@@ -11,7 +12,7 @@ export const servicesZh = {
   launcher: '服务部署',
   title: '服务部署',
   subtitle: '你部署服务，在这里填写地址并打开服务界面。',
-  addressHint: 'Magpie 通过 DSH 转发，在右侧页面登录和操作；从其他电脑访问 DSH 也可以使用。',
+  addressHint: '所有服务都通过 DSH 转发，在右侧登录和操作；本机地址指向 DSH 所在机器。',
   add: '添加服务',
   name: '服务名',
   url: '访问地址',
@@ -29,7 +30,7 @@ export const servicesZh = {
   unset: '尚未设置访问地址',
   empty: '还没有服务入口。',
   'error.name': '请填写服务名。',
-  'error.url': '请填写完整的 HTTP/HTTPS 地址，或 Magpie 的 DSH 转发路径。',
+  'error.url': '请填写完整的 HTTP 或 HTTPS 地址。',
   'error.duplicate': '这个服务名已经存在。',
   'error.storage': '无法保存到浏览器本地存储，请检查浏览器设置后重试。',
 } as const
@@ -37,13 +38,13 @@ export const servicesZh = {
 export const servicesEn: Record<keyof typeof servicesZh, string> = {
   launcher: 'Services', title: 'Services',
   subtitle: 'Deploy your services, then save their addresses and open their interfaces here.',
-  addressHint: 'Magpie is forwarded by DSH. Sign in and use it here, including from another computer.',
+  addressHint: 'All services are forwarded by DSH. Sign in and use them here; local addresses refer to the DSH host.',
   add: 'Add service', name: 'Service name', url: 'Service address',
   urlHint: 'For example http://192.168.1.10:8080. Use your actual deployment address.',
   save: 'Save', saved: 'Saved', cancel: 'Cancel', edit: 'Edit {name}',
   configure: 'Set {name} address', remove: 'Delete {name}', removed: 'Deleted',
   open: 'Open {name}', back: 'Back to services', refresh: 'Reload service', unset: 'Address not configured', empty: 'No service links yet.',
-  'error.name': 'Enter a service name.', 'error.url': 'Enter a complete HTTP/HTTPS address or the Magpie DSH mount path.',
+  'error.name': 'Enter a service name.', 'error.url': 'Enter a complete HTTP or HTTPS address.',
   'error.duplicate': 'That service name already exists.',
   'error.storage': 'Unable to save to browser storage. Check your browser settings and retry.',
 }
@@ -72,8 +73,7 @@ export function ServicesPanel({ services, t }: ServicesPanelProps) {
   }
 
   if (active !== undefined) {
-    const src = active.url.startsWith('/services/magpie/')
-      ? new URL(`.${active.url}`, document.baseURI).href : active.url
+    const src = new URL(`.${serviceProxyUrl(active.url)}`, document.baseURI).href
     return (
       <section className={css.root} aria-label={t('title')}>
         <header className={css.header}>

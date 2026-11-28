@@ -1,8 +1,0 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Context } from '@deepseek-ai/cordis';
-export declare const MAGPIE_PATH = "/services/magpie";
-export declare const EMBED_SCRIPT = "(() => {\n  const base = new URL('./', document.baseURI).pathname;\n  const local = value => {\n    const url = new URL(String(value), location.href);\n    return url.origin === location.origin && !url.pathname.startsWith(base)\n      ? base.replace(/\\/$/, '') + url.pathname + url.search + url.hash : value;\n  };\n  const fetch = window.fetch;\n  window.fetch = (input, options) => fetch.call(window, input instanceof Request ? new Request(local(input.url), input) : local(input), options);\n  const open = XMLHttpRequest.prototype.open;\n  XMLHttpRequest.prototype.open = function(method, url, ...args) { return open.call(this, method, local(url), ...args); };\n  const EventSource = window.EventSource;\n  if (EventSource) window.EventSource = class extends EventSource { constructor(url, options) { super(local(url), options); } };\n  // Magpie also assigns root-relative provider icon URLs dynamically.\n  const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');\n  if (src?.set) Object.defineProperty(HTMLImageElement.prototype, 'src', {\n    ...src, set(value) { src.set.call(this, local(value)); }\n  });\n})();";
-export declare function rewriteMagpieHtml(html: string): string;
-export declare function magpieCookie(cookie: string): string;
-export declare function createMagpieHandler(ctx: Pick<Context, 'connection'>, upstreamOrigin?: string): (req: IncomingMessage, res: ServerResponse) => void;
-export declare function applyMagpieProxy(ctx: Context): void;

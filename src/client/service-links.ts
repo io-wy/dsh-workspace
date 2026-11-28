@@ -1,5 +1,8 @@
 /** Browser-owned links to services deployed by the user. */
 
+import { DEFAULT_SERVICE, serviceUrl } from '../service-url.ts'
+export { serviceUrl } from '../service-url.ts'
+
 type ServiceLinksStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export interface ServiceLink {
@@ -9,39 +12,27 @@ export interface ServiceLink {
 
 export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage'
 const STORAGE_KEY = 'dsh-session-board.service-links.v1'
-const MAGPIE_URL = '/services/magpie/'
 
 function browserStorage(): ServiceLinksStorage | undefined {
   try { return typeof window === 'undefined' ? undefined : window.localStorage } catch { return undefined }
 }
 
-export function serviceUrl(value: string): string | undefined {
-  try {
-    if (value.trim().startsWith(MAGPIE_URL)) {
-      const url = new URL(value.trim(), 'http://dsh')
-      return url.origin === 'http://dsh' && url.pathname.startsWith(MAGPIE_URL) ? url.pathname + url.search + url.hash : undefined
-    }
-    const url = new URL(value.trim())
-    return (url.protocol === 'http:' || url.protocol === 'https:') && url.username === '' && url.password === ''
-      ? url.href
-      : undefined
-  } catch { return undefined }
-}
-
-function embeddedMagpieUrl(url: string): string {
-  if (url === '') return MAGPIE_URL
-  try {
-    const target = new URL(url)
-    if ((target.protocol === 'http:' || target.protocol === 'https:') && target.username === '' && target.password === ''
-      && ['127.0.0.1', 'localhost', '[::1]'].includes(target.hostname) && target.port === '3430') {
-      return MAGPIE_URL.slice(0, -1) + target.pathname + target.search + target.hash
-    }
-  } catch { /* Already a DSH mount or a custom address. */ }
+// Convert addresses saved by the previous Magpie-only release once on load.
+function savedServiceUrl(name: string, url: string): string {
+  if (name === DEFAULT_SERVICE.name && url === '') return DEFAULT_SERVICE.url
+  if (url.startsWith('/services/magpie/')) {
+    try {
+      const old = new URL(url, 'http://dsh')
+      if (old.origin === 'http://dsh' && old.pathname.startsWith('/services/magpie/')) {
+        return DEFAULT_SERVICE.url.slice(0, -1) + old.pathname.slice('/services/magpie'.length) + old.search + old.hash
+      }
+    } catch { /* Invalid saved address is filtered below. */ }
+  }
   return url
 }
 
 export class ServiceLinksStore {
-  private records: readonly ServiceLink[] = [{ name: 'Magpie', url: MAGPIE_URL }]
+  private records: readonly ServiceLink[] = [DEFAULT_SERVICE]
   private readonly listeners = new Set<() => void>()
 
   constructor(private readonly storage: ServiceLinksStorage | undefined = browserStorage()) {
@@ -54,10 +45,10 @@ export class ServiceLinksStore {
       this.records = value.filter((item): item is ServiceLink => {
         if (item === null || typeof item !== 'object' || typeof item.name !== 'string'
           || item.name.trim() === '' || typeof item.url !== 'string'
-          || (item.url !== '' && serviceUrl(item.url) === undefined) || names.has(item.name)) return false
+          || (item.url !== '' && serviceUrl(savedServiceUrl(item.name, item.url)) === undefined) || names.has(item.name)) return false
         names.add(item.name)
         return true
-      }).map(({ name, url }) => ({ name, url: name === 'Magpie' ? embeddedMagpieUrl(url) : url }))
+      }).map(({ name, url }) => ({ name, url: savedServiceUrl(name, url) }))
     } catch { /* Keep the initial Magpie entry when storage is unreadable. */ }
   }
 
@@ -70,7 +61,7 @@ export class ServiceLinksStore {
   save(name: string, url: string, originalName?: string): ServiceLinkError | undefined {
     const normalizedName = name.trim()
     if (normalizedName === '') return 'name'
-    const normalizedUrl = serviceUrl(normalizedName === 'Magpie' ? embeddedMagpieUrl(url) : url)
+    const normalizedUrl = serviceUrl(url)
     if (normalizedUrl === undefined) return 'url'
     if (this.records.some(record => record.name === normalizedName && record.name !== originalName)) return 'duplicate'
     return this.commit([...this.records.filter(record => record.name !== originalName), { name: normalizedName, url: normalizedUrl }])
