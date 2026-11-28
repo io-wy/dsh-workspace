@@ -10,6 +10,8 @@ Sessions are still started through the normal DSH entry points. The board update
 
 The sidebar also includes a [prompt shortcut editor](docs/slash-commands.md): save a command name and prompt, then use `/name` in a session to expand or submit it through DSH's native input trigger. The [service launcher](docs/services.md) saves deployed service entries. Every service opens inside DSH with the sidebar retained, and DSH forwards requests to the saved deployment address.
 
+The [code diff panel](docs/diffs.md) compares two independently selected local commits or reviews DSH's native AI turn snapshots, with a file selector, line numbers and added/deleted counts. Commit comparisons are read-only; AI snapshots may be unavailable after the Host restarts or releases a session.
+
 ## Workspace model
 
 Each Session has exactly one Primary Workspace derived from DSH. The board can additionally link any number of Workspaces for search, filtering, and project-scope organization; links never change the agent's default execution directory.
@@ -58,6 +60,7 @@ Cards can be searched by title, Session ID, working directory, or Workspace. Sel
 - DSH's Session list is the only source of truth
 - The board adds no Storage Domain, custom RPC, or polling layer
 - The Host registers one authenticated forwarding route for all service entries
+- A separate authenticated read-only route serves commit comparisons and native AI snapshots
 - The board cannot create, delete, or mutate sessions
 - Local UI state holds search, Workspace filtering, and the selected Session details
 - The Primary Workspace is derived, never duplicated in plugin storage
