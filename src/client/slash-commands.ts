@@ -12,6 +12,7 @@ export interface SlashCommandsStorage {
   setItem(key: string, value: string): void
 }
 
+// Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.slash-commands.v1'
 const NAME_PATTERN = /^[a-z][a-z0-9-]*$/
 

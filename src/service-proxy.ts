@@ -168,6 +168,6 @@ export function createServiceHandler(ctx: Pick<Context, 'connection'>) {
 
 export function applyServiceProxy(ctx: Context): void {
   ctx.inject(['webServer', 'connection'], child => {
-    child.effect(() => child.webServer.register({ kind: 'prefix', path: SERVICE_PROXY_PATH, handler: createServiceHandler(child) }), 'session-board: service web proxy')
+    child.effect(() => child.webServer.register({ kind: 'prefix', path: SERVICE_PROXY_PATH, handler: createServiceHandler(child) }), 'dsh-workspace: service web proxy')
   })
 }

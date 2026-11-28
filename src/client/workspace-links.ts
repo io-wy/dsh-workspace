@@ -5,6 +5,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionWorkspaceLinks } from '../types.ts'
 
+// Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.workspace-links.v1'
 
 export interface WorkspaceLinksStorage {

@@ -1,8 +1,8 @@
-# DSH Session Board
+# DSH Workspace
 
 [中文说明](README.zh.md)
 
-`dsh-session-board` is a browser plugin for DeepSeek Harness. It projects existing DSH sessions into a live five-column board without creating a second task model or adding a New Task flow.
+`dsh-workspace` is a browser plugin for DeepSeek Harness. It includes a live session board, Workspace links, prompt shortcuts and embedded service interfaces. The board projects existing DSH sessions without creating a second task model or adding a New Task flow.
 
 The current version targets DeepSeek Harness `0.2.2-rc.5`.
 
@@ -34,13 +34,14 @@ The states come directly from the DSH client runtime. Opening a just-completed s
 
 ## Install locally
 
-This repository currently has no remote configured, so install it from the local checkout:
+Install from a local checkout:
 
 ```sh
+git clone https://github.com/io-wy/dsh-workspace.git
+cd dsh-workspace
 pnpm install
 pnpm run typecheck
 pnpm run build
-pnpm test
 npx @deepseek-ai/dsh plugin --profile web add .
 ```
 

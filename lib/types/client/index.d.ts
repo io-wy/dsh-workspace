@@ -1,4 +1,4 @@
-/** Browser contribution for the DSH Session Board. */
+/** Browser contribution for the DSH Workspace. */
 import type { Context } from '@deepseek-ai/cordis';
 export type * from '../types.ts';
 export { SessionBoardIcon } from './SessionBoardIcon.tsx';

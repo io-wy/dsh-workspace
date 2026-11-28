@@ -1,4 +1,4 @@
-/** Browser contribution for the DSH Session Board. */
+/** Browser contribution for the DSH Workspace. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
@@ -42,7 +42,7 @@ export function apply(ctx: Context): void {
     de: en,
     ru: en,
     pt: en,
-  }), 'ui-session-board: dictionaries')
+  }), 'ui-dsh-workspace: dictionaries')
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist',
     id: panelId,
@@ -61,7 +61,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(SERVICES_NS, {
     zh: servicesZh, en: servicesEn, ja: servicesEn, es: servicesEn,
     fr: servicesEn, de: servicesEn, ru: servicesEn, pt: servicesEn,
-  }), 'ui-session-board: services dictionaries')
+  }), 'ui-dsh-workspace: services dictionaries')
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: 'service-links', order: 32,
     label: () => ctx.locale.bind(SERVICES_NS)('launcher'), locale: SERVICES_NS,

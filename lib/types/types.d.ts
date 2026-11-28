@@ -1,4 +1,4 @@
-/** Public records projected by the DSH Session Board. */
+/** Public records projected by the DSH Workspace. */
 import type { SessionId } from '@deepseek-ai/dsh-session/types';
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client';
 /** Mutually exclusive column derived from the live DSH session snapshot. */

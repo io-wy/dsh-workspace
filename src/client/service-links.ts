@@ -11,6 +11,7 @@ export interface ServiceLink {
 }
 
 export type ServiceLinkError = 'name' | 'url' | 'duplicate' | 'storage'
+// Preserve existing browser data across the package rename.
 const STORAGE_KEY = 'dsh-session-board.service-links.v1'
 
 function browserStorage(): ServiceLinksStorage | undefined {

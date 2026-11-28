@@ -1,8 +1,8 @@
-# DSH Session Board
+# DSH Workspace
 
 [English](README.md) | 中文
 
-`dsh-session-board` 是一个 DeepSeek Harness Web 社区插件。它把 DSH 已存在的会话实时投影成五列看板，不创建第二套“任务”数据，也不提供“新建任务”入口。
+`dsh-workspace` 是一个 DeepSeek Harness Web 社区插件。提供会话看板、Workspace 关联、提示词快捷命令和服务内嵌入口。会话看板把 DSH 已存在的会话实时投影成五列看板，不创建第二套“任务”数据，也不提供“新建任务”入口。
 
 当前版本面向 DeepSeek Harness `0.2.2-rc.5`。
 
@@ -34,17 +34,18 @@
 
 ## 本地安装
 
-当前仓库暂未配置远端，使用本地路径安装：
+克隆仓库后，从本地路径安装：
 
 ```sh
+git clone https://github.com/io-wy/dsh-workspace.git
+cd dsh-workspace
 pnpm install
 pnpm run typecheck
 pnpm run build
-pnpm test
 npx @deepseek-ai/dsh plugin --profile web add .
 ```
 
-确认配置中只有一条 `session-board` Loader 记录：
+确认配置中只有一条 `dsh-workspace` Loader 记录：
 
 ```sh
 npx @deepseek-ai/dsh --profile web --dump-config

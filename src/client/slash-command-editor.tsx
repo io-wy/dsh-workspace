@@ -48,7 +48,7 @@ export function createSlashCommandSource(commands: SlashCommandsStore): InputTri
 export function applySlashCommandEditor(ctx: Context): void {
   const panelId = 'slash-commands' as MainPanelId
   const commands = new SlashCommandsStore()
-  ctx.effect(() => ctx.inputTriggers.registerSource(createSlashCommandSource(commands)), 'ui-session-board: prompt shortcuts')
+  ctx.effect(() => ctx.inputTriggers.registerSource(createSlashCommandSource(commands)), 'ui-dsh-workspace: prompt shortcuts')
   ctx.effect(() => ctx.locale.register(SLASH_NS, {
     zh: slashZh,
     en: slashEn,
@@ -58,7 +58,7 @@ export function applySlashCommandEditor(ctx: Context): void {
     de: slashEn,
     ru: slashEn,
     pt: slashEn,
-  }), 'ui-session-board: prompt editor dictionaries')
+  }), 'ui-dsh-workspace: prompt editor dictionaries')
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist',
     id: panelId,

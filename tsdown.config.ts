@@ -4,7 +4,7 @@ import { basename, dirname, resolve as resolvePath, sep } from 'node:path'
 import { defineConfig, type UserConfig } from 'tsdown'
 import { transform } from 'lightningcss'
 
-const PACKAGE_NAME = 'dsh-session-board'
+const PACKAGE_NAME = 'dsh-workspace'
 const CSS_VIRTUAL_PREFIX = '\0dsh-css:'
 const CSS_VIRTUAL_SUFFIX = '.mjs'
 const CLIENT_EXTERNALS = [

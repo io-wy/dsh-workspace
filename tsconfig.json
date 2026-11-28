@@ -22,7 +22,7 @@
     "verbatimModuleSyntax": false,
     "types": ["node"],
     "paths": {
-      "dsh-session-board/types": ["./src/types.ts"]
+      "dsh-workspace/types": ["./src/types.ts"]
     }
   }
 }
