@@ -35,6 +35,16 @@
 
 插件只持久化非空的关联 Workspace ID，不复制主 Workspace。当前关联记录保存在 Web 客户端的版本化本地存储中。
 
+## 一条命令安装
+
+已安装 Node.js 和 pnpm 的环境中，复制执行以下命令安装 v1：
+
+```sh
+npx -y @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add 'github:io-wy/dsh-workspace#v1'
+```
+
+安装完成后重启 DSH。
+
 ## 本地安装
 
 克隆仓库后，从本地路径安装：
